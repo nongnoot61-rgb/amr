@@ -1,0 +1,35 @@
+function doPost(e) {
+  try {
+    var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheets()[0];
+    var timestamp = new Date();
+    
+    // ดึงค่า parameter จากหน้าเว็บ
+    var p = e.parameter || {};
+    var prefix     = p.prefix || '';
+    var firstName  = p.firstName || '';
+    var lastName   = p.lastName || '';
+    var position   = p.position || p.profession || '';
+    var department = p.department || '';
+    var hospital   = p.hospital || '';
+    
+    // บันทึกลงตาราง 7 คอลัมน์ (A ถึง G) ให้ตรงตามหัวตาราง
+    sheet.appendRow([
+      timestamp,    // คอลัมน์ A: วันที่และเวลา
+      prefix,       // คอลัมน์ B: คำนำหน้า
+      firstName,    // คอลัมน์ C: ชื่อ
+      lastName,     // คอลัมน์ D: นามสกุล
+      position,     // คอลัมน์ E: ตำแหน่ง
+      department,   // คอลัมน์ F: หน่วยงาน / กลุ่มงาน / แผนก
+      hospital      // คอลัมน์ G: สังกัดโรงพยาบาล
+    ]);
+    
+    return ContentService
+      .createTextOutput(JSON.stringify({ result: 'success' }))
+      .setMimeType(ContentService.MimeType.JSON);
+      
+  } catch (error) {
+    return ContentService
+      .createTextOutput(JSON.stringify({ result: 'error', message: error.toString() }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+}
